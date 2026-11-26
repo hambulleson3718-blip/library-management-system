@@ -1,0 +1,51 @@
+import { Injectable, NotFoundException } from '@nestjs/common';
+import { PrismaService } from './prisma/prisma.service';
+import { CreateGenreDto } from './genres/dto/create-genre.dto';
+import { UpdateGenreDto } from './genres/dto/update-genre.dto';
+
+@Injectable()
+export class GenresService {
+  constructor(private prisma: PrismaService) {}
+
+  async create(createGenreDto: CreateGenreDto) {
+    return this.prisma.genre.create({
+      data: createGenreDto,
+    });
+  }
+
+  async findAll() {
+    const genres = await this.prisma.genre.findMany();
+    console.log('GENRES IN DATABASE:', genres);
+    return genres;
+  }
+
+  async findOne(id: string) {
+    const genre = await this.prisma.genre.findUnique({
+      where: { id },
+      include: { books: true },
+    });
+
+    if (!genre) {
+      throw new NotFoundException(`Genre with ID ${id} not found`);
+    }
+
+    return genre;
+  }
+
+  async update(id: string, updateGenreDto: UpdateGenreDto) {
+    await this.findOne(id);
+
+    return this.prisma.genre.update({
+      where: { id },
+      data: updateGenreDto,
+    });
+  }
+
+  async remove(id: string) {
+    await this.findOne(id);
+
+    return this.prisma.genre.delete({
+      where: { id },
+    });
+  }
+}

@@ -28,45 +28,49 @@ async function main() {
   ]);
 
   const books = [
-    { title: 'The Silent River', author: 'A. Writer', genre: 'Fiction' },
-    { title: 'The Lost Kingdom', author: 'B. Author', genre: 'Fiction' },
-    { title: 'Beyond the Horizon', author: 'C. Writer', genre: 'Fiction' },
-    { title: 'The Hidden Garden', author: 'D. Author', genre: 'Fiction' },
+  { title: 'The Silent River', author: 'A. Writer', genre: 'Fiction', isbn: '9780000000001' },
+  { title: 'The Lost Kingdom', author: 'B. Author', genre: 'Fiction', isbn: '9780000000002' },
+  { title: 'Beyond the Horizon', author: 'C. Writer', genre: 'Fiction', isbn: '9780000000003' },
+  { title: 'The Hidden Garden', author: 'D. Author', genre: 'Fiction', isbn: '9780000000004' },
 
-    { title: 'Exploring the Universe', author: 'E. Scientist', genre: 'Science' },
-    { title: 'The World of Chemistry', author: 'F. Scientist', genre: 'Science' },
-    { title: 'Understanding Biology', author: 'G. Scientist', genre: 'Science' },
-    { title: 'Physics Around Us', author: 'H. Scientist', genre: 'Science' },
+  { title: 'Exploring the Universe', author: 'E. Scientist', genre: 'Science', isbn: '9780000000005' },
+  { title: 'The World of Chemistry', author: 'F. Scientist', genre: 'Science', isbn: '9780000000006' },
+  { title: 'Understanding Biology', author: 'G. Scientist', genre: 'Science', isbn: '9780000000007' },
+  { title: 'Physics Around Us', author: 'H. Scientist', genre: 'Science', isbn: '9780000000008' },
 
-    { title: 'Ancient Civilizations', author: 'I. Historian', genre: 'History' },
-    { title: 'The History of Africa', author: 'J. Historian', genre: 'History' },
-    { title: 'Great Historical Events', author: 'K. Historian', genre: 'History' },
-    { title: 'World History Explained', author: 'L. Historian', genre: 'History' },
+  { title: 'Ancient Civilizations', author: 'I. Historian', genre: 'History', isbn: '9780000000009' },
+  { title: 'The History of Africa', author: 'J. Historian', genre: 'History', isbn: '9780000000010' },
+  { title: 'Great Historical Events', author: 'K. Historian', genre: 'History', isbn: '9780000000011' },
+  { title: 'World History Explained', author: 'L. Historian', genre: 'History', isbn: '9780000000012' },
 
-    { title: 'Introduction to Computing', author: 'M. Developer', genre: 'Technology' },
-    { title: 'The Digital World', author: 'N. Developer', genre: 'Technology' },
-    { title: 'Understanding Artificial Intelligence', author: 'O. Developer', genre: 'Technology' },
-  ];
+  { title: 'Introduction to Computing', author: 'M. Developer', genre: 'Technology', isbn: '9780000000013' },
+  { title: 'The Digital World', author: 'N. Developer', genre: 'Technology', isbn: '9780000000014' },
+  { title: 'Understanding Artificial Intelligence', author: 'O. Developer', genre: 'Technology', isbn: '9780000000015' },
+];
 
   for (const book of books) {
-    const genre = genres.find((g) => g.name === book.genre);
+  const genre = genres.find((g) => g.name === book.genre);
 
-    if (!genre) {
-      throw new Error(`Genre not found: ${book.genre}`);
-    }
-
-    await prisma.book.create({
-      data: {
-        title: book.title,
-        author: book.author,
-        genre: {
-          connect: { id: genre.id },
-        },
-      },
-    });
+  if (!genre) {
+    throw new Error(`Genre not found: ${book.genre}`);
   }
 
-  console.log('Seed completed: 4 genres and 15 books created.');
+  await prisma.book.upsert({
+    where: {
+      isbn: book.isbn,
+    },
+    update: {},
+    create: {
+      title: book.title,
+      author: book.author,
+      isbn: book.isbn,
+      genre: {
+        connect: { id: genre.id },
+      },
+    },
+  });
+}       
+  console.log('Seed completed: 4 genres and 15 books created.'); 
 }
 
 main()
@@ -76,4 +80,4 @@ main()
   })
   .finally(async () => {
     await prisma.$disconnect();
-  });
+  }); 
