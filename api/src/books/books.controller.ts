@@ -7,6 +7,7 @@ import {
   Patch,
   Delete,
   UseGuards,
+  Query,
 } from '@nestjs/common';
 
 import { BooksService } from './books.service';
@@ -38,10 +39,10 @@ getBookStatistics() {
 
   // Anyone can retrieve all books
   @Get()
-  findAll() {
-    return this.booksService.findAll();
+  findAll(@Query('genreId') genreId?: string, @Query ('search') search?: string, ) {
+    return this.booksService.findAll(genreId,search);
   }
-
+  
   // Anyone can retrieve one book
   @Get(':id')
   findOne(@Param('id') id: string) {
@@ -67,3 +68,4 @@ getBookStatistics() {
     return this.booksService.remove(id);
   }
 }
+ 

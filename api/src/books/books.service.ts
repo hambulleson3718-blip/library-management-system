@@ -5,41 +5,41 @@ import { UpdateBookDto } from './dto/update-book.dto';
 
 @Injectable()
 export class BooksService {
-  async getBookStatistics() {
-  const [
-    totalBooks,
-    borrowedBooks,
-    totalGenres,
-  ] = await Promise.all([
-    this.prisma.book.count(),
-
-    this.prisma.borrow.count({
-      where: {
-        returnedAt: null,
-      },
-    }),
-
-    this.prisma.genre.count(),
-  ]);
-
-  const availableBooks = totalBooks - borrowedBooks;
-
-  return {
-    totalBooks,
-    availableBooks,
-    borrowedBooks,
-    totalGenres,
-  };
-}     
-
   constructor(private prisma: PrismaService) {}
-  async remove(id: string) {
-  await this.findOne(id);
 
-  return this.prisma.book.delete({
-    where: { id },
-  });
-}
+  // Get book statistics
+  async getBookStatistics() {
+    const [totalBooks, borrowedBooks, totalGenres] =
+      await Promise.all([
+        this.prisma.book.count(),
+
+        this.prisma.borrow.count({
+          where: {
+            returnedAt: null,
+          },
+        }),
+
+        this.prisma.genre.count(),
+      ]);
+
+    const availableBooks = totalBooks - borrowedBooks;
+
+    return {
+      totalBooks,
+      availableBooks,
+      borrowedBooks,
+      totalGenres,
+    };
+  }
+
+  // Delete a book
+  async remove(id: string) {
+    await this.findOne(id);
+
+    return this.prisma.book.delete({
+      where: { id },
+    });
+  }
 
   // Create a new book
   async create(createBookDto: CreateBookDto) {
@@ -54,31 +54,52 @@ export class BooksService {
     });
   }
 
-  // Retrieve all books
-  async findAll() {
-  const books = await this.prisma.book.findMany({
-    include: {
-      genre: true,
-      borrows: {
-        where: {
-          returnedAt: null,
-        },
-        select: {
-          id: true,
+  // Retrieve books with optional genre filtering and search
+  async findAll(genreId?: string, search?: string) {
+    const books = await this.prisma.book.findMany({
+      where: {
+        ...(genreId && { genreId }),
+        ...(search && {
+          OR: [
+            {
+              title: {
+                contains: search,
+                mode: 'insensitive',
+              },
+            },
+            {
+              author: {
+                contains: search,
+                mode: 'insensitive',
+              },
+            },
+          ],
+        }),
+      },
+      include: {
+        genre: true,
+        borrows: {
+          where: {
+            returnedAt: null,
+          },
+          select: {
+            id: true,
+          },
         },
       },
-    },
-  });
+    });
 
-  return books.map((book) => ({
-    id: book.id,
-    title: book.title,
-    author: book.author,
-    isbn: book.isbn,
-    genre: book.genre,
-    available: book.borrows.length === 0,
-  }));
-}
+    return books.map((book) => ({
+      id: book.id,
+      title: book.title,
+      author: book.author,
+      isbn: book.isbn,
+      genre: book.genre,
+      genreId: book.genreId,
+      totalCopies: book.totalCopies,
+      available: book.borrows.length === 0,
+    }));
+  }
 
   // Retrieve one book by ID
   async findOne(id: string) {
